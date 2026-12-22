@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="PC-ACT uses 40 proximity sensors to help a robot arm avoid obstacles hidden from its cameras. Explore the method and compare simulated rollouts.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Architecture and experiments · PC-ACT</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css?v=2">
+
+</head>
+
+<body class="paper" id="top">
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="index.html"><img src="mark.svg" width="32" height="32" alt="">PC-ACT</a>
+    <nav aria-label="Paper sections"><a href="#fig:architecture">Architecture</a><a href="#sec:results">Results</a><a href="#ablations">Ablations</a></nav>
+    <a class="button small" href="https://arxiv.org/html/2612.32543v1">Full paper ↗</a>
+  </div>
+</header>
+<main class="wrap">
+<section id="fig:architecture">
+  <a class="back" href="index.html#method">← Project overview</a>
+  <h1>PC-ACT architecture</h1>
+  <p>Each sensor sends eight frames of 8 × 8 range measurements through the same encoder. PC-ACT pairs the resulting token with a learned sensor location. The transformer combines the 40 tokens with external and wrist camera features and joint states to predict 50 steps of arm and gripper commands.</p>
+  <a class="diagram" href="assets/architecture.webp"><img src="assets/architecture.webp" alt="The shared proximity encoder processes each sensor history. Its outputs join the visual tokens and joint state in ACT."></a>
+  <a class="link" href="assets/architecture.webp">Open full-size diagram ↗</a>
+</section>
+<section id="sec:results">
+  <a class="back" href="index.html#results">← Results overview</a>
+  <h2>Experiments and ablations</h2>
+  <p>The authors trained separate policies for each simulated room. Collision-free placement counts trials where the robot completes the task without hazardous contact. A collision-free rollout can include an unfinished task. Exposure measures the share of audited physics frames spent in hazardous contact.</p>
+  <h3>Hidden obstacles</h3>
+  <p>Each policy ran on 100 matched scenes in each of ten rooms. The values below are averages across rooms.</p>
+  <div class="scroll-table" tabindex="0" role="region" aria-label="Hidden obstacles">
+    <table>
+    <thead><tr><th scope="col">Policy</th><th scope="col">Placement</th><th scope="col">Collision-free placement</th><th scope="col">Collision-free rollout</th><th scope="col">Contact exposure</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">ACT</th><td>52.9%</td><td>42.7%</td><td>46.8%</td><td>30.89%</td></tr>
+      <tr><th scope="row">Diffusion Policy</th><td>57.6%</td><td>48.2%</td><td>49.5%</td><td>27.30%</td></tr>
+      <tr><th scope="row">PC-ACT</th><td>91.6%</td><td>87.5%</td><td>91.8%</td><td>1.74%</td></tr>
+    </tbody>
+    </table>
+  </div>
+  <h3>Visible obstacles</h3>
+  <p>Each task used 50 scenes. Both policies averaged 77.6% collision-free placement. These five tasks differ from the hidden-obstacle rooms in both geometry and sensor coverage.</p>
+  <div class="scroll-table" tabindex="0" role="region" aria-label="Collision-free placement with visible obstacles">
+    <table>
+    <thead><tr><th scope="col">Task</th><th scope="col">ACT</th><th scope="col">PC-ACT</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Fume-hood pushing</th><td>66%</td><td>74%</td></tr>
+      <tr><th scope="row">Shelf pick-and-place</th><td>46%</td><td>52%</td></tr>
+      <tr><th scope="row">Shelf pushing</th><td>78%</td><td>66%</td></tr>
+      <tr><th scope="row">Kitchen pick-and-place</th><td>98%</td><td>96%</td></tr>
+      <tr><th scope="row">Kitchen pushing</th><td>100%</td><td>100%</td></tr>
+      <tr><th scope="row">Mean</th><td>77.6%</td><td>77.6%</td></tr>
+    </tbody>
+    </table>
+  </div>
+  <h3 id="ablations">Sensor changes at test time</h3>
+  <p>The same trained PC-ACT policies ran with nine simulated sensor configurations, reduced coverage, noisy readings and randomly disabled sensors. Keeping just the 16 wrist and forearm sensors preserved 85.9% collision-free placement. Spreading 20 sensors over the arm yielded 52.6%.</p>
+  <div class="scroll-table" tabindex="0" role="region" aria-label="Sensor changes at test time">
+    <table>
+    <thead><tr><th scope="col">Condition</th><th scope="col">Placement</th><th scope="col">Collision-free placement</th><th scope="col">Collision-free rollout</th><th scope="col">Contact exposure</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">ACT (no proximity)</th><td>52.9%</td><td>42.7%</td><td>46.8%</td><td>30.89%</td></tr>
+      <tr><th scope="row">PC-ACT, training sensor</th><td>91.6%</td><td>87.5%</td><td>91.8%</td><td>1.74%</td></tr>
+      <tr><th scope="row">VL53L5CX 4 × 4, 60 Hz</th><td>89.5%</td><td>84.2%</td><td>88.7%</td><td>2.55%</td></tr>
+      <tr><th scope="row">VL53L5CX 8 × 8, 15 Hz</th><td>92.6%</td><td>88.8%</td><td>92.6%</td><td>1.72%</td></tr>
+      <tr><th scope="row">VL53L7CX 4 × 4, 60 Hz</th><td>87.1%</td><td>80.2%</td><td>84.0%</td><td>5.28%</td></tr>
+      <tr><th scope="row">VL53L7CX 8 × 8, 15 Hz</th><td>86.0%</td><td>81.0%</td><td>86.0%</td><td>4.22%</td></tr>
+      <tr><th scope="row">TMF8820 3 × 3, 30 Hz</th><td>90.0%</td><td>83.7%</td><td>87.8%</td><td>2.58%</td></tr>
+      <tr><th scope="row">TMF8821 4 × 4, 15 Hz</th><td>90.4%</td><td>85.3%</td><td>89.6%</td><td>2.40%</td></tr>
+      <tr><th scope="row">TMF8821 3 × 6, 15 Hz</th><td>85.0%</td><td>78.9%</td><td>82.3%</td><td>7.07%</td></tr>
+      <tr><th scope="row">TMF8828 8 × 8, 15 Hz</th><td>89.0%</td><td>83.4%</td><td>88.6%</td><td>2.92%</td></tr>
+      <tr><th scope="row">VL53L9CX 54 × 42, 100 Hz</th><td>92.1%</td><td>89.4%</td><td>93.6%</td><td>1.71%</td></tr>
+      <tr><th scope="row">Wrist and forearm (16)</th><td>91.6%</td><td>85.9%</td><td>89.9%</td><td>1.95%</td></tr>
+      <tr><th scope="row">Spread, 20 sensors</th><td>65.4%</td><td>52.6%</td><td>56.2%</td><td>27.85%</td></tr>
+      <tr><th scope="row">Spread, 10 sensors</th><td>62.8%</td><td>46.1%</td><td>48.5%</td><td>28.03%</td></tr>
+      <tr><th scope="row">Depth noise σ=1 cm</th><td>91.4%</td><td>87.2%</td><td>91.5%</td><td>1.96%</td></tr>
+      <tr><th scope="row">Depth noise σ=2 cm</th><td>92.4%</td><td>88.4%</td><td>92.2%</td><td>1.67%</td></tr>
+      <tr><th scope="row">10% dead sensors</th><td>90.6%</td><td>86.2%</td><td>90.1%</td><td>3.20%</td></tr>
+      <tr><th scope="row">25% dead sensors</th><td>86.1%</td><td>79.1%</td><td>82.6%</td><td>11.24%</td></tr>
+      <tr><th scope="row">50% dead sensors</th><td>75.4%</td><td>64.3%</td><td>66.7%</td><td>24.89%</td></tr>
+      <tr><th scope="row">75% dead sensors</th><td>66.6%</td><td>52.1%</td><td>54.2%</td><td>31.78%</td></tr>
+    </tbody>
+    </table>
+  </div>
+  <h3>Does the policy use live readings?</h3>
+  <p>Reporting empty space at every site reduced collision-free placement from 87.5% to 29.0%. Zeroing the tokens dropped it to 22.2%. Readings from a different scene yielded 46.4%. Shuffling readings within links yielded 53.3%, and shuffling across links yielded 57.0%.</p>
+  <div class="figures">
+    <a href="assets/sensor_profiles.png"><img loading="lazy" src="assets/sensor_profiles.png" alt="Placement, collision-free performance and exposure for different sensor models."></a>
+    <a href="assets/extended_results_ablation.png"><img loading="lazy" src="assets/extended_results_ablation.png" alt="Effects of disabling, substituting and shuffling proximity readings."></a>
+  </div>
+  <p class="note">Error bars show 95% confidence intervals for the room mean. Select a figure to view it at full size.</p>
+  <h3>Simpler ways to use proximity</h3>
+  <p>Across six rooms, using only the nearest distance achieved 56.3% collision-free placement, compared with 82.5% for PC-ACT. Across all ten rooms, adding a reactive slow-down or back-off rule to ACT changed collision-free placement from 42.7% to 43.2% and reduced exposure from 30.89% to 25.78%.</p>
+  <p>These results cover static simulated environments. The hardware photograph shows the physical platform. Real-world performance remains untested in this study.</p>
+  <a class="link" href="https://arxiv.org/html/2612.32543v1">Read the full paper ↗</a>
+</section>
+</main>
+<footer><div class="wrap"><a href="index.html">← PC-ACT home</a><a href="#top">Back to top ↑</a></div></footer>
+</body>
+</html>

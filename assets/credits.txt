@@ -1,8 +1,10 @@
 PC-ACT
 The robot renders combine the Franka FR3 and Robotiq 2F-85 v4 meshes from
 MuJoCo Menagerie with the project's GenTact shells and sensor positions.
-Blender materials, sensor housings, light, pose and projected fields are
-illustrative. The video compares two edited simulation recordings from the
+The red VL53L5CX breakout boards use the project's Blender geometry.
+Materials, lighting, pose and projected fields are illustrative. The Real
+view uses the physical platform photograph from the paper.
+The video compares two edited simulation recordings from the
 project (refrigerator, seed 7000). Paper figures belong to the manuscript.
 
 Franka Robotics FR3

@@ -7,8 +7,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'">
 <title>Sense What You Can’t See · PC-ACT</title>
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="style.css">
-<script src="site.js" defer></script>
+<link rel="stylesheet" href="style.css?v=2">
+<script src="site.js?v=2" defer></script>
 </head>
 <body id="top">
 <svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -35,15 +35,24 @@
     <div class="art" id="arm">
       <div class="floor"></div>
       <img class="bare" src="assets/bare.webp" alt="" width="1800" height="1800">
-      <img class="skin" src="assets/robot.webp" width="1800" height="1800" alt="Franka FR3 with a blue sensor skin on six links" fetchpriority="high">
+      <img class="skin" src="assets/robot.webp?v=2" width="2000" height="2000" alt="Simulated Franka FR3 with red time-of-flight boards on a blue sensor skin" fetchpriority="high">
       <svg id="fields" viewBox="0 0 1000 1000" aria-hidden="true"></svg>
-      <button type="button" class="switch" role="switch" aria-checked="true" hidden>Sensor skin <span></span></button>
+      <img class="hardware" src="assets/hardware.webp" alt="Physical Franka FR3 with red time-of-flight sensors on black printed shells" width="831" height="1057" hidden>
+      <div class="view-controls" hidden>
+        <div class="mode" role="group" aria-label="Robot view">
+          <button type="button" aria-pressed="true">Sim</button>
+          <button type="button" aria-pressed="false">Real</button>
+        </div>
+        <button type="button" class="switch" role="switch" aria-checked="true">Sensor skin <span></span></button>
+        <span class="photo-label" hidden>Hardware photo</span>
+      </div>
     </div>
     <div class="credits">
       <p class="authors"><span>Jay Vakil<sup>1</sup></span>, <span>Amine Boubrit<sup>2</sup></span>, <span>Artemis Shaw<sup>1</sup></span>, <span>Ekshan Raj Verma<sup>1</sup></span>, <span>Sayak Ray<sup>1</sup></span>, <span>Ava Abderezaei<sup>1</sup></span>, <span>Anuj Pasricha<sup>1</sup></span>, <span>Carson Kohlbrenner<sup>1</sup></span>, <span>Caleb Escobedo<sup>1</sup></span>, <span>Nikolaus Correll<sup>3</sup></span>, <span>Alessandro Roncone<sup>1</sup></span></p>
       <p class="affiliations"><span><sup>1</sup>University of Colorado Boulder</span> <span><sup>2</sup>Independent researcher</span> <span><sup>3</sup>University of Notre Dame</span></p>
       <div class="actions">
-        <a class="button primary" href="paper.html"><svg aria-hidden="true"><use href="#paper-icon"/></svg>Read paper</a>
+        <a class="button primary" href="https://arxiv.org/html/2612.32543v1"><svg aria-hidden="true"><use href="#paper-icon"/></svg>Read paper</a>
+        <a class="button" href="https://arxiv.org/abs/2612.32543">arXiv<svg aria-hidden="true"><use href="#out"/></svg></a>
         <a class="button" href="#demo" id="watch"><svg aria-hidden="true"><use href="#play-icon"/></svg>Watch demo</a>
       </div>
     </div>
@@ -64,7 +73,7 @@
   </div>
 </section>
 <section class="wrap section split" id="abstract">
-  <div><h2>Abstract</h2><a class="link" href="paper.html">Full paper <svg aria-hidden="true"><use href="#out"/></svg></a></div>
+  <div><h2>Abstract</h2><a class="link" href="https://arxiv.org/html/2612.32543v1">Full paper <svg aria-hidden="true"><use href="#out"/></svg></a> <a class="link pdf" href="https://arxiv.org/pdf/2612.32543">PDF <svg aria-hidden="true"><use href="#out"/></svg></a></div>
   <div class="abstract-copy"><p>Robots operating in cluttered and constrained environments must avoid collisions with their whole body, not just the gripper. Current learned manipulation policies rely on cameras to perceive their surroundings. Clutter and robot self-occlusion can obscure nearby obstacles from cameras, making it difficult to infer local geometry relative to the robot’s body. Proximity sensors mounted across the robot’s body measure nearby surface distances directly. We study when such sensing is needed for learned manipulation, and how much of it is needed.</p>
     <p>To this end, we introduce <em>PC-ACT</em>, a proximity-conditioned policy that adds whole-body proximity sensing to Action Chunking with Transformers (ACT). PC-ACT encodes each sensor’s recent measurements with a shared, geometrically pretrained encoder, tags the result with the sensor’s location on the robot, and fuses these tokens with camera images and joint states to predict collision-aware actions.</p>
     <p>Across ten simulated environments with obstacles hidden from the cameras, PC-ACT raises collision-free task success from 42.7% to 87.5% and reduces hazardous-contact exposure from 30.9% to 1.7%. In separate tasks with visible obstacles, the benefit vanishes, suggesting that proximity sensing primarily fills visual blind spots. Without retraining, the benefit persists across nine simulated time-of-flight sensor configurations at the same body sites and when sensing is restricted to the 16 wrist and forearm sensors, whereas 20 sensors spread evenly over the arm recover little of it. Inference-time interventions show that the policy depends on live proximity measurements and on the body site each one comes from.</p></div>
@@ -75,7 +84,7 @@
     <h2>How PC-ACT senses the world</h2>
     <div class="method">
       <figure class="closeup">
-        <img src="assets/wrist.webp" alt="Close-up of the proximity sensors on the blue forearm shell" loading="lazy" width="1100" height="1100">
+        <img src="assets/wrist.webp?v=2" alt="Close-up of the proximity sensors on the blue forearm shell" loading="lazy" width="1340" height="1340">
         <figcaption>Franka FR3 <span>/</span> GenTact skin</figcaption>
       </figure>
       <ol>
@@ -117,12 +126,16 @@
     <pre><code id="bibtex">@misc{vakilSenseWhatYouCantSee,
   title = {Sense What You Can't See: Learning Whole-Body Representations for Collision-Aware Manipulation},
   author = {Vakil, Jay and Boubrit, Amine and Shaw, Artemis and Verma, Ekshan Raj and Ray, Sayak and Abderezaei, Ava and Pasricha, Anuj and Kohlbrenner, Carson and Escobedo, Caleb and Correll, Nikolaus and Roncone, Alessandro},
-  note = {Manuscript}
+  year = {2026},
+  eprint = {2612.32543},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.RO},
+  url = {https://arxiv.org/abs/2612.32543}
 }</code></pre>
     <button type="button" class="button small" id="copy" aria-live="polite" hidden>Copy BibTeX</button>
   </div>
 </section>
 </main>
-<footer><div class="wrap"><a class="brand" href="#top"><img src="mark.svg" width="25" height="25" alt="">PC-ACT</a><a href="mailto:jay.vakil@colorado.edu">Contact</a><a href="assets/credits.txt">Asset credits</a><a href="#top">Back to top ↑</a></div></footer>
+<footer><div class="wrap"><a class="brand" href="#top"><img src="mark.svg" width="25" height="25" alt="">PC-ACT</a><a href="assets/credits.txt">Asset credits</a><a href="#top">Back to top ↑</a></div></footer>
 </body>
 </html>

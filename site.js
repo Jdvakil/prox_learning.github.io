@@ -26,16 +26,31 @@ for (const [origin, a, b, , d] of fields) {
       svg('circle', {cx:x,cy:y,r:1.85,opacity:.66}, group);
     }
   }
-  svg('circle', {cx:origin[0],cy:origin[1],r:4,fill:'white',stroke:'#6ddbff','stroke-width':2}, group);
 }
 const arm = document.querySelector('#arm');
-const skin = arm.querySelector('button');
-skin.hidden = false;
+const skin = arm.querySelector('.switch');
+const views = [...arm.querySelectorAll('.mode button')];
+const hardware = arm.querySelector('.hardware');
+const simulation = arm.querySelector('.skin');
+const skinDescription = simulation.alt;
+
+function showRobot(real) {
+  views[0].setAttribute('aria-pressed', String(!real));
+  views[1].setAttribute('aria-pressed', String(real));
+  arm.classList.toggle('real', real);
+  hardware.hidden = !real;
+  simulation.hidden = real;
+  arm.querySelector('.bare').hidden = real;
+  arm.querySelector('.photo-label').hidden = !real;
+  skin.hidden = real;
+}
+views.forEach((button, i) => button.onclick = () => showRobot(i === 1));
 skin.onclick = () => {
   const off = arm.classList.toggle('off');
   skin.setAttribute('aria-checked', String(!off));
-  arm.querySelector('.skin').alt = off ? 'Bare Franka FR3 arm' : 'Franka FR3 with a blue sensor skin on six links';
+  simulation.alt = off ? 'Bare Franka FR3 arm' : skinDescription;
 };
+arm.querySelector('.view-controls').hidden = false;
 
 const video = document.querySelector('video');
 document.querySelector('#watch').onclick = () => {
