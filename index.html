@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="PC-ACT uses 40 proximity sensors to help a robot arm avoid obstacles hidden from its cameras. Explore the method and compare simulated rollouts.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Sense What You Can’t See · PC-ACT</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body id="top">
+<svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="paper-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm0 0v6h6M8 12h8m-8 4h6"/></symbol>
+  <symbol id="play-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4.6c0-1.1 1-1.4 1.8-1l12 7.4a1.14 1.14 0 0 1 0 2l-12 7.4c-.8.4-1.8.1-1.8-1Z"/></symbol>
+  <symbol id="quote" viewBox="0 0 24 24"><path d="M3 6h7v7c0 3-2 5-6 6l-.5-2.5C6 15.6 6.5 15 6.5 13H3zM14 6h7v7c0 3-2 5-6 6l-.5-2.5C17 15.6 17.5 15 17.5 13H14z"/></symbol>
+  <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+</svg>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top"><img src="mark.svg" width="32" height="32" alt="">PC-ACT</a>
+    <nav aria-label="Sections"><a href="#demo">Demo</a><a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#results">Results</a></nav>
+    <a class="button small" href="#citation"><svg aria-hidden="true"><use href="#quote"/></svg>Cite</a>
+  </div>
+</header>
+<main>
+<section class="hero" aria-labelledby="title">
+  <div class="wrap intro">
+    <div class="lead">
+      <p class="eyebrow">Whole-body proximity sensing</p>
+      <h1 id="title">Sense What<br>You <span>Can’t See</span></h1>
+      <p class="subtitle">Learning Whole-Body Representations for Collision-Aware Manipulation</p>
+    </div>
+    <div class="art" id="arm">
+      <div class="floor"></div>
+      <img class="bare" src="assets/bare.webp" alt="" width="1800" height="1800">
+      <img class="skin" src="assets/robot.webp" width="1800" height="1800" alt="Franka FR3 with a blue sensor skin on six links" fetchpriority="high">
+      <svg id="fields" viewBox="0 0 1000 1000" aria-hidden="true"></svg>
+      <button type="button" class="switch" role="switch" aria-checked="true" hidden>Sensor skin <span></span></button>
+    </div>
+    <div class="credits">
+      <p class="authors"><span>Jay Vakil<sup>1</sup></span>, <span>Amine Boubrit<sup>2</sup></span>, <span>Artemis Shaw<sup>1</sup></span>, <span>Ekshan Raj Verma<sup>1</sup></span>, <span>Sayak Ray<sup>1</sup></span>, <span>Ava Abderezaei<sup>1</sup></span>, <span>Anuj Pasricha<sup>1</sup></span>, <span>Carson Kohlbrenner<sup>1</sup></span>, <span>Caleb Escobedo<sup>1</sup></span>, <span>Nikolaus Correll<sup>3</sup></span>, <span>Alessandro Roncone<sup>1</sup></span></p>
+      <p class="affiliations"><span><sup>1</sup>University of Colorado Boulder</span> <span><sup>2</sup>Independent researcher</span> <span><sup>3</sup>University of Notre Dame</span></p>
+      <div class="actions">
+        <a class="button primary" href="paper.html"><svg aria-hidden="true"><use href="#paper-icon"/></svg>Read paper</a>
+        <a class="button" href="#demo" id="watch"><svg aria-hidden="true"><use href="#play-icon"/></svg>Watch demo</a>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="wrap demo" id="demo" aria-labelledby="demo-heading">
+  <div class="section-row">
+    <h2 id="demo-heading">Simulation demo</h2>
+    <span class="scene">Refrigerator <span>/</span> Hidden wine rack</span>
+  </div>
+  <div class="comparison">
+    <video controls playsinline muted preload="none" poster="assets/compare.webp" width="1892" height="590" src="assets/comparison.mp4" aria-label="Side-by-side refrigerator simulation" aria-describedby="description"></video>
+    <div class="policies"><span>ACT <small>Camera only</small></span><span>PC-ACT <small>Camera + proximity</small></span></div>
+  </div>
+  <div class="caption">
+    <p id="description">The arm reaches for a jar below a hidden wine rack. ACT hits the rack. PC-ACT lowers its forearm and clears the bottles. The rays illustrate proximity sensing. Camera cuts are aligned for comparison.</p>
+    <button id="inspect" type="button" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5m-13-10h6m-3-3v6"/></svg>Inspect clearance</button>
+  </div>
+</section>
+<section class="wrap section split" id="abstract">
+  <div><h2>Abstract</h2><a class="link" href="paper.html">Full paper <svg aria-hidden="true"><use href="#out"/></svg></a></div>
+  <div class="abstract-copy"><p>Robots operating in cluttered and constrained environments must avoid collisions with their whole body, not just the gripper. Current learned manipulation policies rely on cameras to perceive their surroundings. Clutter and robot self-occlusion can obscure nearby obstacles from cameras, making it difficult to infer local geometry relative to the robot’s body. Proximity sensors mounted across the robot’s body measure nearby surface distances directly. We study when such sensing is needed for learned manipulation, and how much of it is needed.</p>
+    <p>To this end, we introduce <em>PC-ACT</em>, a proximity-conditioned policy that adds whole-body proximity sensing to Action Chunking with Transformers (ACT). PC-ACT encodes each sensor’s recent measurements with a shared, geometrically pretrained encoder, tags the result with the sensor’s location on the robot, and fuses these tokens with camera images and joint states to predict collision-aware actions.</p>
+    <p>Across ten simulated environments with obstacles hidden from the cameras, PC-ACT raises collision-free task success from 42.7% to 87.5% and reduces hazardous-contact exposure from 30.9% to 1.7%. In separate tasks with visible obstacles, the benefit vanishes, suggesting that proximity sensing primarily fills visual blind spots. Without retraining, the benefit persists across nine simulated time-of-flight sensor configurations at the same body sites and when sensing is restricted to the 16 wrist and forearm sensors, whereas 20 sensors spread evenly over the arm recover little of it. Inference-time interventions show that the policy depends on live proximity measurements and on the body site each one comes from.</p></div>
+</section>
+<section id="method">
+  <div class="wrap section">
+    <p class="eyebrow">Method</p>
+    <h2>How PC-ACT senses the world</h2>
+    <div class="method">
+      <figure class="closeup">
+        <img src="assets/wrist.webp" alt="Close-up of the proximity sensors on the blue forearm shell" loading="lazy" width="1100" height="1100">
+        <figcaption>Franka FR3 <span>/</span> GenTact skin</figcaption>
+      </figure>
+      <ol>
+        <li><h3>Measure nearby surfaces</h3><p>Forty time-of-flight sensors cover six arm links. Each captures an 8 × 8 grid of distances across a 45° field of view. PC-ACT uses returns between 5 mm and 20 cm.</p></li>
+        <li><h3>Encode motion and location</h3><p>A shared encoder learns to predict nearby geometry and future ranges. It turns eight frames from each sensor into a 128-dimensional token. A learned position identifies the sensor’s location on the arm.</p></li>
+        <li><h3>Plan the next actions</h3><p>Action Chunking with Transformers (ACT) combines these tokens with camera features and joint states to predict a sequence of joint targets and gripper commands.</p></li>
+      </ol>
+    </div>
+    <a class="link" href="paper.html#fig:architecture">See the architecture <svg aria-hidden="true"><use href="#out"/></svg></a>
+  </div>
+</section>
+<section class="wrap section" id="results">
+  <p class="eyebrow">Results</p>
+  <h2>When do proximity sensors help?</h2>
+  <p class="summary">With obstacles hidden from both cameras, PC-ACT improved collision-free placement in every room. The largest gains came in the laboratory and kitchen cabinet.</p>
+  <div class="stats">
+    <div><strong>87.5%</strong>Collision-free placement <small>42.7% with ACT</small></div>
+    <div><strong>1.74%</strong>Time in hazardous contact <small>30.89% with ACT</small></div>
+    <div><strong>85.9%</strong>Collision-free with 16 sensors <small>Wrist and forearm only</small></div>
+  </div>
+  <div class="section-row">
+    <h3>Collision-free placement</h3>
+    <div class="choices" role="group" aria-label="Obstacle visibility" hidden>
+      <button type="button" aria-pressed="true">Hidden</button>
+      <button type="button" aria-pressed="false">Visible</button>
+    </div>
+  </div>
+  <div id="chart" aria-live="polite">
+    <div class="legend"><span>ACT</span><span>PC-ACT</span></div>
+    <div id="bars"></div>
+    <p id="chart-text">In five separate tasks with visible obstacles, both policies averaged 77.6% collision-free placement.</p>
+  </div>
+  <p class="note">These simulations used static environments and a separate policy for each room. The visible and hidden tasks differ in geometry and sensor coverage. The results do not establish physical safety.</p>
+  <a href="paper.html#sec:results" class="link">All experiments and ablations <svg aria-hidden="true"><use href="#out"/></svg></a>
+</section>
+<section class="wrap section split" id="citation">
+  <h2>Citation</h2>
+  <div class="bib">
+    <pre><code id="bibtex">@misc{vakilSenseWhatYouCantSee,
+  title = {Sense What You Can't See: Learning Whole-Body Representations for Collision-Aware Manipulation},
+  author = {Vakil, Jay and Boubrit, Amine and Shaw, Artemis and Verma, Ekshan Raj and Ray, Sayak and Abderezaei, Ava and Pasricha, Anuj and Kohlbrenner, Carson and Escobedo, Caleb and Correll, Nikolaus and Roncone, Alessandro},
+  note = {Manuscript}
+}</code></pre>
+    <button type="button" class="button small" id="copy" aria-live="polite" hidden>Copy BibTeX</button>
+  </div>
+</section>
+</main>
+<footer><div class="wrap"><a class="brand" href="#top"><img src="mark.svg" width="25" height="25" alt="">PC-ACT</a><a href="mailto:jay.vakil@colorado.edu">Contact</a><a href="assets/credits.txt">Asset credits</a><a href="#top">Back to top ↑</a></div></footer>
+</body>
+</html>
